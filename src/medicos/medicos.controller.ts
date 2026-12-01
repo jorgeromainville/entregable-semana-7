@@ -15,13 +15,16 @@ import { UpdateMedicoDto } from './dto/update-medico.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
+import { ApiOperation, ApiTags } from '@nestjs/swagger'
 
+
+@ApiTags('auth')
 @Controller('medicos')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('RECEPCIONISTA')
 export class MedicosController {
   constructor(private readonly medicosService: MedicosService) {}
-
+  @ApiOperation({ summary: 'crea un medico' })
   @Post()
   create(@Body() dto: CreateMedicoDto) {
     return this.medicosService.create(dto)
