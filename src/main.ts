@@ -5,11 +5,13 @@ import { AppModule } from './app.module.js';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
+import { LoggingInterceptor } from './common/logging.interceptor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalFilters(new PrismaExceptionFilter())
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }))
+  app.useGlobalInterceptors(new LoggingInterceptor())
   
   const config = new DocumentBuilder()
   .setTitle('Clínica Salud Integral')
