@@ -7,7 +7,7 @@ import { MedicosModule } from './medicos/medicos.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CitasModule } from './citas/citas.module.js';
 import { ConfigModule } from '@nestjs/config'
-import * as Joi from 'joi'
+import Joi from 'joi'
 
 @Module({
   imports: [PrismaModule, PacientesModule, MedicosModule, AuthModule, CitasModule,
