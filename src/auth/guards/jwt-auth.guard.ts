@@ -4,13 +4,19 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import jwt from 'jsonwebtoken';
 
 @Injectable()
+
 export class JwtAuthGuard implements CanActivate {
+  constructor(
+      private readonly configService: ConfigService
+      ) {}
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
     const header = request.headers.authorization;
+    
 
     if (!header || !header.startsWith('Bearer ')) {
       throw new UnauthorizedException('Token no proporcionado');
@@ -19,7 +25,7 @@ export class JwtAuthGuard implements CanActivate {
     try {
       request.user = jwt.verify(
         header.split(' ')[1],
-        process.env.JWT_SECRET as string,
+        this.configService.getOrThrow<string>('JWT_SECRET')
       );
       return true;
     } catch {
