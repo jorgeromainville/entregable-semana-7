@@ -25,6 +25,48 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Pipeline de NestJS en este proyecto (ejemplo: `POST /citas`)
+
+Este es el mapa mental de las piezas de Nest y el orden en el que intervienen
+en un request real de esta API:
+
+1. **JwtAuthGuard** — valida el header `Authorization: Bearer <token>`. Si no hay token
+   o el token es inválido/expirado, corta el request con `401`.
+2. **RolesGuard** — lee el `@Roles('RECEPCIONISTA')` de la ruta y compara el rol del token
+   con el rol permitido. Si no coincide, responde `403`.
+3. **LoggingInterceptor** — registrado globalmente en `main.ts`. Toma `Date.now()` como
+   inicio del cronómetro antes de que el request llegue al controller.
+4. **ValidationPipe** — valida el body contra `CreateCitaDto` (`whitelist: true` elimina
+   campos que no están en el DTO y `transform: true` convierte los tipos).
+5. **CitasController → CitasService** — el controller entrega el DTO ya validado al service.
+   `CitasService` llama a `PacientesService.findOne()` —inyectado desde otro módulo— para
+   confirmar que el paciente existe; si no existe responde `404`.
+6. **PrismaService / PrismaExceptionFilter** — si Prisma lanza un error conocido
+   (`P2002` → `409`, `P2025` → `404`), el filter global lo traduce a una respuesta HTTP.
+7. **LoggingInterceptor (cierre)** — el `tap()` registra `POST /citas — 34ms` justo antes
+   de que la respuesta salga hacia el cliente.
+
+Piezas registradas globalmente en `src/main.ts`:
+
+```typescript
+app.useGlobalFilters(new PrismaExceptionFilter())
+app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }))
+app.useGlobalInterceptors(new LoggingInterceptor())
+```
+
+## Variables de entorno
+
+Copia `.env.example` a `.env` y completa los valores:
+
+| Variable | Para qué sirve | Obligatoria |
+| --- | --- | --- |
+| `DATABASE_URL` | Conexión a PostgreSQL (Prisma) | sí |
+| `JWT_SECRET` | Firma de los tokens JWT (mínimo 10 caracteres) | sí |
+| `PORT` | Puerto de la app (por defecto `3000`) | no |
+
+La app valida estas variables al arrancar con Joi (`ConfigModule.forRoot`): si falta
+`DATABASE_URL` o `JWT_SECRET`, falla de inmediato en lugar de petar en el primer request.
+
 ## Project setup
 
 ```bash
